@@ -1,54 +1,125 @@
 #!/bin/bash
-source "$(dirname "$0")/../lib.sh"
-set -e
-
-run_cmd "kubectl get providers"
-run_cmd "kubectl get xrd"
-
-echo ""
-echo "\$ vim /root/composition.yaml   # complete the five TODO patches, then apply"
-python3 - "$ROOTDIR/composition.yaml" <<'EOF'
-import sys
-path = sys.argv[1]
-s = open(path).read()
-todo_block = """        # TODO(1): spec.appName        -> Deployment metadata.name
-        # TODO(2): spec.appName        -> pod template label 'app'
-        # TODO(3): spec.appName        -> selector matchLabels 'app'
-        # TODO(4): spec.desiredReplicas -> Deployment replicas
-        # TODO(5): spec.containerImage  -> first container image"""
-patches = """        - type: FromCompositeFieldPath
-          fromFieldPath: spec.appName
-          toFieldPath: spec.forProvider.manifest.metadata.name
+set -euo pipefail
+cat <<'EOF' | kubectl apply -f -
+apiVersion: apiextensions.crossplane.io/v1
+kind: Composition
+metadata:
+  name: xwebapp-kubernetes
+spec:
+  compositeTypeRef:
+    apiVersion: platform.acme.dev/v1alpha1
+    kind: XWebApp
+  mode: Pipeline
+  pipeline:
+  - step: patch-and-transform
+    functionRef:
+      name: function-patch-and-transform
+    input:
+      apiVersion: pt.fn.crossplane.io/v1beta1
+      kind: Resources
+      resources:
+      - name: app-deployment
+        base:
+          apiVersion: apps/v1
+          kind: Deployment
+          metadata:
+            name: placeholder
+          spec:
+            replicas: 1
+            selector:
+              matchLabels:
+                app: placeholder
+            template:
+              metadata:
+                labels:
+                  app: placeholder
+              spec:
+                containers:
+                - name: web
+                  image: placeholder
+                  ports:
+                  - containerPort: 80
+        patches:
+        - type: FromCompositeFieldPath
+          fromFieldPath: metadata.namespace
+          toFieldPath: metadata.namespace
+          policy:
+            fromFieldPath: Required
         - type: FromCompositeFieldPath
           fromFieldPath: spec.appName
-          toFieldPath: spec.forProvider.manifest.spec.template.metadata.labels.app
+          toFieldPath: metadata.name
+          policy:
+            fromFieldPath: Required
         - type: FromCompositeFieldPath
           fromFieldPath: spec.appName
-          toFieldPath: spec.forProvider.manifest.spec.selector.matchLabels.app
+          toFieldPath: spec.template.metadata.labels.app
+          policy:
+            fromFieldPath: Required
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.appName
+          toFieldPath: spec.selector.matchLabels.app
+          policy:
+            fromFieldPath: Required
         - type: FromCompositeFieldPath
           fromFieldPath: spec.desiredReplicas
-          toFieldPath: spec.forProvider.manifest.spec.replicas
+          toFieldPath: spec.replicas
+          policy:
+            fromFieldPath: Required
         - type: FromCompositeFieldPath
           fromFieldPath: spec.containerImage
-          toFieldPath: spec.forProvider.manifest.spec.template.spec.containers[0].image"""
-assert todo_block in s, "TODO block not found"
-open(path, "w").write(s.replace(todo_block, patches))
-print("patches completed")
+          toFieldPath: spec.template.spec.containers[0].image
+          policy:
+            fromFieldPath: Required
+        readinessChecks:
+        - type: MatchCondition
+          matchCondition:
+            type: Available
+            status: 'True'
+      - name: app-service
+        base:
+          apiVersion: v1
+          kind: Service
+          metadata:
+            name: placeholder
+          spec:
+            selector:
+              app: placeholder
+            ports:
+            - port: 80
+              targetPort: 80
+        patches:
+        - type: FromCompositeFieldPath
+          fromFieldPath: metadata.namespace
+          toFieldPath: metadata.namespace
+          policy:
+            fromFieldPath: Required
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.appName
+          toFieldPath: metadata.name
+          policy:
+            fromFieldPath: Required
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.appName
+          toFieldPath: spec.selector.app
+          policy:
+            fromFieldPath: Required
+        readinessChecks:
+        - type: None
 EOF
-
-run_cmd "kubectl apply -f $ROOTDIR/composition.yaml"
-run_cmd "kubectl apply -f $ROOTDIR/app-xr.yaml"
-
-echo "waiting for the XR to become Ready..."
-retry 40 6 '[ "$(kubectl get xwebapp demo-site -o jsonpath="{.status.conditions[?(@.type==\"Ready\")].status}" 2>/dev/null)" = "True" ]' || {
-  kubectl describe xwebapp demo-site | tail -20
-  kubectl get objects.kubernetes.crossplane.io 2>/dev/null
-  exit 1
-}
-
-run_cmd "kubectl get xwebapp demo-site"
-run_cmd "kubectl get objects.kubernetes.crossplane.io"
-run_cmd "kubectl -n compose-sandbox get deploy,svc"
-run_cmd "kubectl -n compose-sandbox rollout status deploy/demo-site --timeout=120s"
-run_cmd "kubectl -n compose-sandbox get deploy demo-site -o jsonpath='replicas={.spec.replicas} image={.spec.template.spec.containers[0].image}'"
-echo ""
+cat <<'EOF' | kubectl apply -f -
+apiVersion: platform.acme.dev/v1alpha1
+kind: XWebApp
+metadata:
+  name: demo-site
+  namespace: compose-sandbox
+spec:
+  crossplane:
+    compositionRef:
+      name: xwebapp-kubernetes
+  appName: demo-site
+  desiredReplicas: 2
+  containerImage: nginx:1.25
+EOF
+kubectl -n compose-sandbox wait xwebapp/demo-site --for=condition=Ready --timeout=240s
+kubectl -n compose-sandbox rollout status deploy/demo-site --timeout=180s
+kubectl -n compose-sandbox get xwebapp,deploy,svc

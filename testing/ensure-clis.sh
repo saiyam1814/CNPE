@@ -62,5 +62,9 @@ if [ ! -x "$BIN/kubectl-cost" ]; then
   chmod +x "$BIN/kubectl-cost" 2>/dev/null || true
 fi
 
+if [ ! -x "$BIN/flux" ]; then
+  curl -fsSL "https://github.com/fluxcd/flux2/releases/download/v2.9.0/flux_2.9.0_${OS}_${ARCH}.tar.gz" | tar xz -C "$BIN" flux
+fi
+
 echo "CLIs ready in $BIN:"
 ls -l "$BIN"

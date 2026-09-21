@@ -34,23 +34,18 @@ spec:
         - setWeight: 40
         - pause: { duration: 30s }
         - setWeight: 100
-  template:
-    metadata:
-      labels:
-        app: media-proxy
-    spec:
-      containers:
-        - name: media-proxy
-          image: nginx:1.25
-          ports:
-            - containerPort: 80
+  workloadRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: media-proxy
+    scaleDown: onsuccess
 EOF
 
 echo "waiting for rollout Healthy (rev 1)..."
 retry 40 5 '[ "$(kubectl -n release-bay get rollout media-proxy -o jsonpath="{.status.phase}")" = "Healthy" ]' || exit 1
 run_cmd "kubectl argo rollouts get rollout media-proxy -n release-bay"
 
-run_cmd "kubectl argo rollouts set image media-proxy media-proxy=nginx:1.26 -n release-bay"
+run_cmd "kubectl -n release-bay set image deployment/media-proxy media-proxy=nginx:1.26"
 
 echo "watching weights during the canary..."
 for i in 1 2 3; do
@@ -62,8 +57,8 @@ for i in 1 2 3; do
 done
 
 echo "waiting for full promotion..."
-retry 40 6 '[ "$(kubectl -n release-bay get rollout media-proxy -o jsonpath="{.status.phase}")" = "Healthy" ] && [ "$(kubectl -n release-bay get rollout media-proxy -o jsonpath="{.status.currentPodHash}")" = "$(kubectl -n release-bay get rollout media-proxy -o jsonpath="{.status.stableRS}")" ] && [ "$(kubectl -n release-bay get rollout media-proxy -o jsonpath="{.spec.template.spec.containers[0].image}")" = "nginx:1.26" ]' || exit 1
+retry 40 6 '[ "$(kubectl -n release-bay get rollout media-proxy -o jsonpath="{.status.phase}")" = "Healthy" ] && [ "$(kubectl -n release-bay get rollout media-proxy -o jsonpath="{.status.currentPodHash}")" = "$(kubectl -n release-bay get rollout media-proxy -o jsonpath="{.status.stableRS}")" ] && [ "$(kubectl -n release-bay get deployment media-proxy -o jsonpath="{.spec.template.spec.containers[0].image}")" = "nginx:1.26" ]' || exit 1
 
 run_cmd "kubectl argo rollouts get rollout media-proxy -n release-bay"
 run_cmd "kubectl -n release-bay logs traffic-gen --tail=8 | sort | uniq -c || true"
-run_cmd "kubectl -n release-bay scale deploy media-proxy --replicas=0"
+run_cmd "kubectl -n release-bay get deploy media-proxy -o jsonpath='{.spec.replicas}'"

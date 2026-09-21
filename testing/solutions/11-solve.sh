@@ -18,11 +18,14 @@ spec:
       type: string
   steps:
     - name: apply
-      image: bitnamilegacy/kubectl:1.28.9
+      image: alpine/k8s:1.35.0
+      env:
+        - name: MANIFEST
+          value: $(params.manifest)
       script: |
         #!/bin/sh
         set -eu
-        printf '%s\n' "$(params.manifest)" > /tmp/out.yaml
+        printf '%s\n' "$MANIFEST" > /tmp/out.yaml
         kubectl apply -f /tmp/out.yaml
 EOF
 

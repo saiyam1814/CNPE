@@ -1,20 +1,22 @@
 # CNPE Scenarios and Solutions
 
-27 hands-on, exam-style labs for the **Certified Cloud Native Platform Engineer
+27 chapter labs and a standalone Flux alternative (28 scenarios) for the **Certified Cloud Native Platform Engineer
 (CNPE)** exam - run them free in the browser on Killercoda, or locally on kind.
 
 - 🧪 **Interactive labs:** [killercoda.com/saiyampathak/course/cnpe](https://killercoda.com/saiyampathak/course/cnpe)
 - 💻 **Local labs on kind:** `./lab.sh` (see below) - same tasks, same verification
-- 📖 **Companion ebook** - *CNPE Scenarios and Solutions*: every lab as a full chapter
-  with concepts, diagrams, real tested outputs, and exam tips. Published separately
-  on Gumroad (link coming soon)
-- ✅ **Everything tested:** every setup script, solution, and verification in this repo
-  is exercised end-to-end on kind by `testing/run-scenario.sh`
+- 📖 **Companion manuscript** - *CNPE Scenarios and Solutions*: chapters with
+  concepts, diagrams, worked examples, and exam tips. The book is unpublished and
+  currently undergoing technical review.
+- ✅ **Reproducible checks:** `testing/run-scenario.sh` runs a selected setup,
+  solution and its verifiers on kind. All 28 scenarios have passing local runs
+  from 20-21 September 2026; see the [verification scope and results](testing/verification-2026-09.md).
+  Historical captures are in `testing/outputs`. Hosted-platform checks remain pending.
 
 ## Repository layout
 
 ```
-cnpe/                    Killercoda course (27 scenarios, one directory each)
+cnpe/                    Killercoda course (28 scenarios, one directory each)
   01-resourcequota-limitrange/
     index.json           scenario config (steps, verify, backend image)
     setup.sh             background environment build
@@ -28,7 +30,7 @@ testing/
   ensure-clis.sh         downloads darwin CLIs for local testing
 ```
 
-## The 27 scenarios
+## The 28 scenarios
 
 Ordered by exam domain (weights from the official curriculum):
 
@@ -36,17 +38,18 @@ Ordered by exam domain (weights from the official curriculum):
 |---|---|---|
 | I | Platform Architecture & Infrastructure (15%) | 01 quota/limits · 02 PVCs · 03 HPA · 04 NetworkPolicy · 05 OpenCost |
 | II | GitOps & Continuous Delivery (25%) | 06 Argo CD · 07 canary · 08 blue/green · 09–10 Argo Workflows · 11–12 Tekton |
-| III | Platform APIs & Self-Service (25%) | 13 CRD · 14 Crossplane Composition · 15 Crossplane Claim |
+| III | Platform APIs & Self-Service (25%) | 13 CRD · 14 Crossplane Composition · 15 Namespaced BucketApp XR |
 | IV | Observability & Operations (20%) | 16 Grafana · 17 PrometheusRule · 18 Jaeger/OTel · 19 incident triage |
 | V | Security & Policy (15%) | 20 RBAC · 21 PSS · 22 Gatekeeper · 23 Kyverno+Cosign · 24 Istio authz · 25 Trivy gate |
-| VI | Bonus (curriculum completeness) | 26 Flagger canary · 27 Linkerd authorization |
+| VI | Additional tools | 26 Flagger canary · 27 Linkerd authorization |
+| Alternative | GitOps with Flux | 28 Flux HelmRelease for podinfo |
 
 ## Doing the labs locally on kind (no Killercoda needed)
 
 ```bash
 ./lab.sh cluster              # create the cnpe-lab kind cluster
 ./lab.sh cluster --cni calico # ...with NetworkPolicy enforcement (needed for lab 04)
-./lab.sh list                 # all 27 labs
+./lab.sh list                 # 27 chapter labs plus Flux
 ./lab.sh start 07             # build lab 07's environment (installs its stack)
 ./lab.sh task 07              # read the exam-style task in your terminal
 # ...solve it with kubectl...
@@ -56,8 +59,8 @@ Ordered by exam domain (weights from the official curriculum):
 ```
 
 macOS users: run `./testing/ensure-clis.sh` once for the darwin CLIs (istioctl, argo,
-tkn, linkerd, ...). On Linux each lab's setup installs its own CLIs, exactly like on
-Killercoda.
+tkn, linkerd, ...). On Linux each lab's setup installs its required clients. The optional
+OpenCost plugin release is available for amd64; use its UI or API on arm64.
 
 ## CI-style testing of a scenario (setup + solution + verify)
 

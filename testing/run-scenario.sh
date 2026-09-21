@@ -14,6 +14,8 @@ DIR="$REPO/cnpe/$SCEN"
 NUM="${SCEN%%-*}"
 OUT="$REPO/testing/outputs/$NUM"
 mkdir -p "$OUT"
+export CNPE_WORKDIR="${CNPE_WORKDIR:-$OUT/work}"
+mkdir -p "$CNPE_WORKDIR"
 
 # local (non-root) testing: darwin CLIs live in testing/bin; linux binaries the
 # setup scripts download go to a throwaway dir instead of /usr/local/bin
@@ -31,11 +33,11 @@ echo "=== [$SCEN] context: $(kubectl config current-context) ==="
 
 if [ "$NO_SETUP" = "0" ]; then
   echo "--- setup"
-  # strip killercoda-only lines (log redirect, root kubeconfig); retarget /root to $HOME
+  # strip killercoda-only lines (log redirect, root kubeconfig); retarget /root to CNPE_WORKDIR
   sed -e 's|^exec >>/var/log/cnpe-setup.log 2>&1||' \
       -e 's|^export KUBECONFIG=/root/.kube/config||' \
       -e 's|^touch /tmp/.cnpe-setup-done|echo SETUP_DONE|' \
-      -e "s|/root/|$HOME/|g" \
+      -e "s|/root/|$CNPE_WORKDIR/|g" \
       "$DIR/setup.sh" > "$OUT/setup.adapted.sh"
   # on dev machines, CLI downloads for linux are pointless - drop them to a scratch dir
   if [ "$REWRITE_BIN" = "1" ]; then

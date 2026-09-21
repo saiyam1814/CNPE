@@ -5,7 +5,7 @@ set -e
 run_cmd "kubectl -n kyverno get pods"
 
 echo ""
-echo "\$ kubectl apply -f supply-chain-signoff.yaml"
+echo "\$ kubectl apply -f -   # stdin: supply-chain-signoff.yaml"
 cat <<'EOF' | kubectl apply -f -
 apiVersion: kyverno.io/v1
 kind: ClusterPolicy
@@ -37,7 +37,7 @@ retry 30 4 '[ "$(kubectl get clusterpolicy supply-chain-signoff -o jsonpath="{.s
 run_cmd "kubectl get clusterpolicy"
 
 echo ""
-echo "\$ kubectl apply -f ok-signed-web.yaml   # signed distroless - must be ADMITTED"
+echo "\$ kubectl apply -f -   # stdin: ok-signed-web.yaml   # signed distroless - must be ADMITTED"
 cat <<'EOF' | kubectl apply -f -
 apiVersion: apps/v1
 kind: Deployment
@@ -61,7 +61,7 @@ spec:
 EOF
 
 echo ""
-echo "\$ kubectl apply -f blocked-plain-web.yaml   # unsigned - must be DENIED"
+echo "\$ kubectl apply -f -   # stdin: blocked-plain-web.yaml   # unsigned - must be DENIED"
 cat <<'EOF' | kubectl apply -f - && { echo "!! unsigned image was admitted"; exit 1; } || echo "-> denied (good)"
 apiVersion: apps/v1
 kind: Deployment

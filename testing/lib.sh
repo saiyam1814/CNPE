@@ -23,8 +23,8 @@ run_cmd_expect_fail() {
 }
 
 # Where "/root" files live: real /root on killercoda, $HOME on dev machines.
-ROOTDIR=/root
-[ -w /root ] 2>/dev/null || ROOTDIR="$HOME"
+ROOTDIR="${CNPE_WORKDIR:-/root}"
+if [ -z "${CNPE_WORKDIR:-}" ] && [ ! -w /root ]; then ROOTDIR="$HOME"; fi
 export ROOTDIR
 
 # retry <times> <sleep> <cmd...>

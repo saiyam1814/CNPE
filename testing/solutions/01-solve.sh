@@ -5,7 +5,7 @@ set -e
 run_cmd "kubectl -n squad-nebula get deploy,pods"
 
 echo ""
-echo "\$ kubectl apply -f nebula-guards.yaml"
+echo "\$ kubectl apply -f -   # stdin: nebula-guards.yaml"
 cat <<'EOF' | kubectl apply -f -
 apiVersion: v1
 kind: ResourceQuota
@@ -41,7 +41,7 @@ run_cmd "kubectl -n squad-nebula get pod default-cpu-pod -o jsonpath='{.spec.con
 echo ""
 
 echo ""
-echo "\$ kubectl apply -f over-max-cpu.yaml   # must FAIL"
+echo "\$ kubectl apply -f -   # stdin: over-max-cpu.yaml   # must FAIL"
 cat <<'EOF' | kubectl apply -f - && { echo "!! should have been rejected"; exit 1; } || true
 apiVersion: v1
 kind: Pod

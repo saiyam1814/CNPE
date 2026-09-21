@@ -23,6 +23,9 @@ for s in sets:
             rows[name] = rows.get(name, 0) + a.get('totalCost', 0)
 for name, cost in sorted(rows.items(), key=lambda kv: kv[1]):
     print(f'{name:12s} totalCost={cost:.6f}')
+expected = ['alpha-svc', 'beta-svc', 'gamma-svc']
+assert all(rows.get(name, 0) > 0 for name in expected), 'Missing positive cost data'
+assert sorted(expected, key=rows.get) == expected, 'Cost ranking differs from the lab fixture'
 "
 kill $PF 2>/dev/null || true
 

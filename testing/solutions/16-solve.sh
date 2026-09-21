@@ -5,20 +5,21 @@ set -e
 run_cmd "kubectl -n monitoring get deploy,svc"
 run_cmd "kubectl -n obs get deploy,svc,pods"
 
-kubectl -n monitoring port-forward svc/grafana 3000:80 >/dev/null 2>&1 &
+kubectl -n monitoring port-forward svc/grafana 3300:80 >/dev/null 2>&1 &
 PF=$!
-sleep 4
+trap 'kill "$PF" ${PF2:-} 2>/dev/null || true' EXIT
+retry 30 2 'curl -fsS http://localhost:3300/api/health >/dev/null'
 
 echo ""
-echo "\$ # (exam path is the UI - this is the API equivalent)"
-echo "\$ curl -X POST http://localhost:3000/api/datasources -u admin:admin -d '{\"name\":\"PromLab\",...}'"
-curl -s -X POST http://localhost:3000/api/datasources \
+echo "\$ # (automated test uses the API; reader instructions use the UI)"
+echo "\$ curl -X POST http://localhost:3300/api/datasources -u admin:admin -d '{\"name\":\"PromLab\",...}'"
+curl -s -X POST http://localhost:3300/api/datasources \
   -H 'Content-Type: application/json' -u admin:admin \
-  -d '{"name":"PromLab","type":"prometheus","url":"http://prom.obs.svc:9090","access":"proxy","isDefault":true}' | python3 -m json.tool
+  -d '{"name":"PromLab","type":"prometheus","url":"http://prom.obs.svc.cluster.local:9090","access":"proxy","isDefault":true}' | python3 -m json.tool
 
 echo ""
-echo "\$ curl -X POST http://localhost:3000/api/dashboards/db ... (coral-dashboard with Request Mix panel)"
-curl -s -X POST http://localhost:3000/api/dashboards/db \
+echo "\$ curl -X POST http://localhost:3300/api/dashboards/db ... (coral-dashboard with Request Mix panel)"
+curl -s -X POST http://localhost:3300/api/dashboards/db \
   -H 'Content-Type: application/json' -u admin:admin \
   -d '{
     "dashboard": {

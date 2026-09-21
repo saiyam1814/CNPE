@@ -27,13 +27,13 @@ spec:
 
     - name: deploy
       container:
-        image: rancher/kubectl:v1.28.0
+        image: alpine/k8s:1.35.0
         command: [kubectl]
         args: [-n, stage-coral, rollout, restart, deploy/checkout-api]
 
     - name: wait-ready
       container:
-        image: rancher/kubectl:v1.28.0
+        image: alpine/k8s:1.35.0
         command: [kubectl]
         args: [rollout, status, deploy/checkout-api, -n, stage-coral, --timeout=90s]
 

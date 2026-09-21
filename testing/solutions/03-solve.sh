@@ -5,7 +5,7 @@ set -e
 run_cmd "kubectl -n edge-web get deploy storefront -o jsonpath='{.spec.template.spec.containers[0].resources}'"
 echo ""
 
-run_cmd "kubectl -n edge-web autoscale deployment storefront --name=storefront --cpu-percent=60 --min=2 --max=8"
+run_cmd "kubectl -n edge-web autoscale deployment storefront --name=storefront --cpu=60% --min=2 --max=8"
 
 echo "waiting for the HPA to read metrics..."
 retry 30 10 '[ -n "$(kubectl -n edge-web get hpa storefront -o jsonpath="{.status.currentMetrics[?(@.resource.name==\"cpu\")].resource.current.averageUtilization}" 2>/dev/null)" ]' || { echo "HPA never read metrics"; exit 1; }
