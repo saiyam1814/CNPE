@@ -3,8 +3,9 @@
 Local runtime results and their environment are recorded in
 `verification-2026-09.md`. The kind runs exercise the setup, solutions and
 verifiers; the checks below cover Killercoda's separate platform integration.
-They remain pending until the updated course is available there. A successful
-arm64 kind run does not establish behavior on every architecture or VM size.
+Run them against the updated hosted course; publishing the GitHub sources does
+not complete them. A successful arm64 kind run does not establish behavior on
+every architecture or VM size.
 
 **How to QA a lab:** open it logged-in as the creator → START → read the intro while
 setup runs → do the steps (use the solution dropdowns to go fast) → hit CHECK on each

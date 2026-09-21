@@ -1,9 +1,9 @@
 # Local verification: September 2026
 
 All 28 scenarios passed setup, the worked solution and every scenario verifier
-across the 20 and 21 September runs. These are local kind results. Updated
-GitHub/Killercoda sources have not been pushed or published, and hosted-platform
-checks remain pending.
+across the 20 and 21 September runs. These results cover local kind execution.
+Hosted Killercoda and KodeKloud checks remain pending; updating the GitHub sources
+does not complete those platform checks.
 
 ## Environment and coverage
 
@@ -69,9 +69,9 @@ explicit setup/solution/verifier run against that cluster:
 
 Reset the disposable cluster between independent labs when they reuse namespaces
 or install competing controllers. Do not point the harness at a working cluster.
-See [the platform checklist](KILLERCODA-QA.md) for hosted checks after the lab
-updates are published. Those checks and Nourhan's separate course platform are
-outside this local result.
+See [the platform checklist](KILLERCODA-QA.md) for checks to run against the updated
+hosted course. Those checks and Nourhan's separate course platform are outside
+this local result.
 
 Relevant primary references: [Linkerd native sidecars](https://linkerd.io/docs/features/native-sidecars/)
 and [Tekton PipelineRun status](https://tekton.dev/docs/pipelines/pipelineruns/#monitoring-execution-status).
