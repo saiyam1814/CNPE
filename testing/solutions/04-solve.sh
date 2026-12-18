@@ -59,5 +59,5 @@ if kubectl -n kube-system get pods 2>/dev/null | grep -qE "cilium|calico"; then
   run_cmd_expect_fail "kubectl -n other-squad exec squad-client -- curl -s --max-time 4 http://api.tenant-red.svc:8080/hostname"
   run_cmd "kubectl -n tenant-red exec deploy/api -- nslookup kubernetes.default.svc.cluster.local | head -2"
 else
-  echo "(CNI does not enforce NetworkPolicy on this test cluster - objects verified, enforcement happens on Killercoda)"
+  echo "(no Calico or Cilium detected - objects verified; connectivity proof skipped)"
 fi

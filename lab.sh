@@ -53,6 +53,18 @@ ensure_context() {
   esac
 }
 
+# Lab 02 redefines the StorageClass "standard". On kind that removes the class's default
+# marker, and later labs (05, 19) create claims that rely on a default class. Restore the
+# marker when no class is marked default.
+ensure_default_storageclass() {
+  kubectl get storageclass standard >/dev/null 2>&1 || return 0
+  if ! kubectl get storageclass \
+      -o jsonpath='{range .items[*]}{.metadata.annotations.storageclass\.kubernetes\.io/is-default-class}{"\n"}{end}' \
+      2>/dev/null | grep -qx true; then
+    kubectl annotate storageclass standard storageclass.kubernetes.io/is-default-class=true --overwrite >/dev/null
+  fi
+}
+
 cmd_cluster() {
   preflight
   local cni=default
@@ -74,8 +86,8 @@ EOF
     kubectl -n kube-system rollout status ds/calico-node --timeout=300s
   else
     kind create cluster --name "$CLUSTER" --wait 120s
-    echo "note: kind's default CNI does not enforce NetworkPolicies (matters for lab 04)."
-    echo "      for enforcement: ./lab.sh reset --cni calico"
+    echo "note: older kind releases do not enforce NetworkPolicies with the default CNI (matters for lab 04)."
+    echo "      Calico enforces on any release: ./lab.sh reset --cni calico"
   fi
   kubectl config use-context "kind-$CLUSTER" >/dev/null
   echo "==> cluster ready"
@@ -95,6 +107,7 @@ cmd_start() {
   preflight
   local d; d=$(lab_dir "$1")
   ensure_context
+  ensure_default_storageclass
   echo "==> building environment for $(basename "$d") (this installs the lab's stack - can take minutes)"
   local tmp; tmp=$(mktemp -d)
   # strip killercoda-isms; retarget /root and system paths for local runs

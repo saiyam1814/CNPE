@@ -8,7 +8,20 @@ echo "waiting for opencost allocation data..."
 kubectl -n opencost port-forward svc/opencost 9003:9003 >/dev/null 2>&1 &
 PF=$!
 sleep 4
-retry 30 10 'curl -s "http://localhost:9003/allocation/compute?window=10m&aggregate=namespace" | grep -q "alpha-svc"' || { echo "no allocation data"; kill $PF; exit 1; }
+# A namespace can appear in the allocation data before its first cost sample is non-zero,
+# so wait until all three namespaces report a positive cost.
+costs_ready() {
+  curl -s "http://localhost:9003/allocation/compute?window=10m&aggregate=namespace" | python3 -c "
+import json, sys
+rows = {}
+for s in json.load(sys.stdin).get('data', []):
+    for name, a in (s or {}).items():
+        if name.endswith('-svc'):
+            rows[name] = rows.get(name, 0) + a.get('totalCost', 0)
+sys.exit(0 if all(rows.get(n, 0) > 0 for n in ('alpha-svc', 'beta-svc', 'gamma-svc')) else 1)
+" 2>/dev/null
+}
+retry 30 10 costs_ready || { echo "no allocation data"; kill $PF; exit 1; }
 
 echo ""
 echo "\$ curl -s 'http://localhost:9003/allocation/compute?window=10m&aggregate=namespace' | (parse totals)"

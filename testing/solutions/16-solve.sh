@@ -5,10 +5,13 @@ set -e
 run_cmd "kubectl -n monitoring get deploy,svc"
 run_cmd "kubectl -n obs get deploy,svc,pods"
 
-kubectl -n monitoring port-forward svc/grafana 3300:80 >/dev/null 2>&1 &
-PF=$!
+# The Deployment can report Available before Grafana's HTTP server listens. A request
+# in that window makes kubectl drop the port-forward, so restart it until /api/health answers.
+start_pf() { kubectl -n monitoring port-forward svc/grafana 3300:80 >/dev/null 2>&1 & PF=$!; }
+grafana_up() { kill -0 "$PF" 2>/dev/null || start_pf; curl -fsS http://localhost:3300/api/health >/dev/null; }
+start_pf
 trap 'kill "$PF" ${PF2:-} 2>/dev/null || true' EXIT
-retry 30 2 'curl -fsS http://localhost:3300/api/health >/dev/null'
+retry 30 2 grafana_up
 
 echo ""
 echo "\$ # (automated test uses the API; reader instructions use the UI)"
