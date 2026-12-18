@@ -9,8 +9,9 @@
   concepts, diagrams, worked examples, and exam tips. The book is unpublished and
   currently undergoing technical review.
 - ✅ **Reproducible checks:** `testing/run-scenario.sh` runs a selected setup,
-  solution and its verifiers on kind. All 28 scenarios have passing local runs
-  from 20-21 September 2026; see the [verification scope and results](testing/verification-2026-09.md).
+  solution and its verifiers on kind. All 28 scenarios have passing local runs on
+  Kubernetes v1.37.0 from 18 December 2026 ([results](testing/verification-2026-12.md))
+  and on v1.35.1 from 20-21 September 2026 ([results](testing/verification-2026-09.md)).
   Historical captures are in `testing/outputs`. Hosted-platform checks remain pending.
 
 ## Repository layout
