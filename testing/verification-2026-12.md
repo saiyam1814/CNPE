@@ -76,6 +76,11 @@ not part of these runs.
   `http://prom.obs.svc.cluster.local:9090`, which this repository's verifier also
   accepts but a stricter check that compares the string does not. Both now use the
   short form.
+- **Local port in scenario 12.** The step text and the reference solution forwarded
+  local port 8080 to the EventListener. Where a hosted lab terminal already listens
+  on local port 8080, the webhook call reaches the terminal instead of the listener.
+  Both now forward local port 8090. The scenario passed again with that change on a
+  fresh Kubernetes v1.37.0 cluster.
 
 ## Limits
 

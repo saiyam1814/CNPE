@@ -56,13 +56,14 @@ EOF
 run_cmd "kubectl -n ci-otter wait --for=condition=available deploy/el-build-ship-el --timeout=180s"
 run_cmd "kubectl -n ci-otter get deploy,svc"
 
-kubectl -n ci-otter port-forward svc/el-build-ship-el 8080:8080 >/dev/null 2>&1 &
+# Local 8090, not 8080: some hosted lab terminals already listen on local port 8080.
+kubectl -n ci-otter port-forward svc/el-build-ship-el 8090:8080 >/dev/null 2>&1 &
 PF=$!
 sleep 4
 
 echo ""
-echo "\$ curl -s -X POST http://127.0.0.1:8080 -H 'Content-Type: application/json' -d '{\"after\": \"4f2c1ab\"}'"
-curl -s -X POST http://127.0.0.1:8080 -H 'Content-Type: application/json' -d '{"after": "4f2c1ab"}' | python3 -m json.tool
+echo "\$ curl -s -X POST http://127.0.0.1:8090 -H 'Content-Type: application/json' -d '{\"after\": \"4f2c1ab\"}'"
+curl -s -X POST http://127.0.0.1:8090 -H 'Content-Type: application/json' -d '{"after": "4f2c1ab"}' | python3 -m json.tool
 kill $PF 2>/dev/null || true
 
 echo "waiting for the webhook-spawned run to succeed..."
