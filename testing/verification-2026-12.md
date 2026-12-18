@@ -71,6 +71,11 @@ not part of these runs.
   creation, raising the quota after 60 seconds produced the Pod 23 seconds later;
   raising it after 7 minutes produced the Pod about 4 minutes later. The delay grows
   with how long the ReplicaSet has been failing.
+- **Prometheus address in scenario 16.** The task asks for `http://prom.obs.svc:9090`.
+  The step text and the reference solution used the longer
+  `http://prom.obs.svc.cluster.local:9090`, which this repository's verifier also
+  accepts but a stricter check that compares the string does not. Both now use the
+  short form.
 
 ## Limits
 

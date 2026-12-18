@@ -18,7 +18,7 @@ echo "\$ # (automated test uses the API; reader instructions use the UI)"
 echo "\$ curl -X POST http://localhost:3300/api/datasources -u admin:admin -d '{\"name\":\"PromLab\",...}'"
 curl -s -X POST http://localhost:3300/api/datasources \
   -H 'Content-Type: application/json' -u admin:admin \
-  -d '{"name":"PromLab","type":"prometheus","url":"http://prom.obs.svc.cluster.local:9090","access":"proxy","isDefault":true}' | python3 -m json.tool
+  -d '{"name":"PromLab","type":"prometheus","url":"http://prom.obs.svc:9090","access":"proxy","isDefault":true}' | python3 -m json.tool
 
 echo ""
 echo "\$ curl -X POST http://localhost:3300/api/dashboards/db ... (coral-dashboard with Request Mix panel)"
